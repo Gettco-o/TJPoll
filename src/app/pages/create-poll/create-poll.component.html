@@ -1,0 +1,68 @@
+<a class="back-link" routerLink="/dashboard">Back to dashboard</a>
+
+<section class="editor-layout">
+  <div>
+    <p class="eyebrow">Admin tool</p>
+    <h1>Create poll</h1>
+    <p class="muted">Set the question, add options, and publish a ballot for voters.</p>
+  </div>
+
+  <form class="form-card wide" [formGroup]="form" (ngSubmit)="submit()">
+    <label>
+      Poll title
+      <input type="text" formControlName="title" placeholder="Which feature should ship next?" />
+      @if (form.controls.title.touched && form.controls.title.dirty) {
+        <ng-container>
+          @if (form.controls.title.errors?.['required']) {
+          <p class="error">Field is required</p>
+          }
+          @if (form.controls.title.errors?.['minlength']) {
+          <p class="error">Title must be at least 4 characters long</p>
+          }
+        </ng-container>
+      }
+    </label>
+
+    <label>
+      Description
+      <textarea formControlName="description" rows="4" placeholder="Give voters enough context to decide."></textarea>
+      @if (form.controls.description.touched && form.controls.description.dirty) {
+        <ng-container>
+          @if (form.controls.description.errors?.['required']) {
+          <p class="error">Field is required</p>
+          }
+          @if (form.controls.description.errors?.['minlength']) {
+          <p class="error">Description must be at least 6 characters long</p>
+          }
+        </ng-container>
+      }
+    </label>
+
+    <div class="options-editor" formArrayName="options">
+      <div class="section-heading">
+        <h2>Options</h2>
+        <button class="secondary-button small" type="button" (click)="addOption()">Add option</button>
+      </div>
+
+      @for (option of options.controls; track $index) {
+        <div class="option-row">
+          <input type="text" [formControlName]="$index" [placeholder]="'Option ' + ($index + 1)" />
+          @if (form.controls.options.controls[$index].touched && form.controls.options.controls[$index].dirty) {
+          <ng-container>
+            @if (form.controls.options.controls[$index].errors?.['required']) {
+            <p class="error">Field is required</p>
+            }
+          </ng-container>
+          }
+          <button class="ghost-button" type="button" (click)="removeOption($index)" [disabled]="options.length <= 2">
+            Remove
+          </button>
+        </div>
+      }
+    </div>
+
+    <button class="primary-button" type="submit" [disabled]="(loading$ | async) || form.invalid">
+      {{ (loading$ | async) ? 'Publishing...' : 'Publish poll' }}
+    </button>
+  </form>
+</section>

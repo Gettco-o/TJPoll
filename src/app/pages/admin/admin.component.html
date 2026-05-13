@@ -1,0 +1,87 @@
+@if (polls$ | async; as polls) {
+  <section class="page-header">
+    <div>
+      <p class="eyebrow">Admin console</p>
+      <h1>Poll management</h1>
+      <p class="muted">
+        {{ activeCount | async }} active polls are currently accepting votes.
+      </p>
+    </div>
+
+    <a class="primary-button compact" routerLink="/polls/new">Create poll</a>
+  </section>
+
+  @if (loading$ | async) {
+    <p class="state-message">Loading admin data...</p>
+  } @else if (!polls.length) {
+    <div class="empty-state">
+      <h2>No polls created yet</h2>
+      <p>Create your first poll to start collecting votes.</p>
+      <a class="primary-button compact" routerLink="/polls/new">Create poll</a>
+    </div>
+  } @else {
+    <section class="poll-grid">
+      @for (poll of polls; track poll.id) {
+        <article class="poll-card admin-poll-card">
+          <a
+            class="card-detail-link"
+            [routerLink]="['/polls', poll.id]"
+            [attr.aria-label]="'View details for ' + poll.title"
+            title="View details"
+          >
+            &#8594;
+          </a>
+
+          <div class="card-topline">
+            <span class="status" [class.closed]="poll.status !== 'ACTIVE'">
+              {{ poll.status || 'ACTIVE' }}
+            </span>
+            <span>{{ poll.options.length }} options</span>
+          </div>
+
+          <div>
+            <h2>{{ poll.title }}</h2>
+            <p>{{ poll.description }}</p>
+          </div>
+
+          <div class="card-meta">
+            <span>Created by {{ poll.createdBy.name }}</span>
+            <span>{{ poll.createdBy.state }}</span>
+          </div>
+
+          <div class="options-editor">
+            <div class="section-heading">
+              <h2>Ballot options</h2>
+              <span>{{ poll.options.length }} listed</span>
+            </div>
+
+            @if (poll.options.length) {
+              @for (option of poll.options; track option.id) {
+                <div class="option-row">
+                  <span>{{ option.optionText }}</span>
+                </div>
+              }
+            } @else {
+              <p class="muted">No options were added to this poll.</p>
+            }
+          </div>
+
+          <div class="admin-card-actions">
+            <button
+              class="ghost-button small"
+              type="button"
+              [disabled]="poll.status !== 'ACTIVE'"
+              (click)="closePoll(poll.id)"
+            >
+              Close poll
+            </button>
+
+            <button class="danger-button small" type="button" (click)="deletePoll(poll.id)">
+              Delete
+            </button>
+          </div>
+        </article>
+      }
+    </section>
+  }
+}

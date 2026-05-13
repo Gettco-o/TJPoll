@@ -1,0 +1,142 @@
+<a class="back-link" routerLink="/dashboard">Back to dashboard</a>
+
+@if (loading$ | async) {
+  <p class="state-message">Loading poll details...</p>
+} @else if (poll$ | async; as poll) {
+  <section class="poll-detail">
+    <div class="poll-copy detail-hero">
+      <div class="card-topline">
+        <span class="status" [class.closed]="poll.status !== 'ACTIVE'">
+          {{ poll.status || 'ACTIVE' }}
+        </span>
+        <span>{{ poll.options.length }} options</span>
+      </div>
+
+      <div>
+        <p class="eyebrow">Poll details</p>
+        <h1>{{ poll.title }}</h1>
+        <p class="muted">{{ poll.description }}</p>
+      </div>
+
+      <div class="detail-meta">
+        <span>Created by {{ poll.createdBy.name }}</span>
+        <span>{{ poll.createdBy.email }}</span>
+        <span>{{ poll.createdBy.state }}</span>
+      </div>
+    </div>
+
+    <section class="detail-grid">
+      <article class="detail-panel">
+        <p class="eyebrow">Creator</p>
+        <h2>{{ poll.createdBy.name }}</h2>
+        <div class="info-list">
+          <div>
+            <span>Email</span>
+            <strong>{{ poll.createdBy.email }}</strong>
+          </div>
+          <div>
+            <span>State</span>
+            <strong>{{ poll.createdBy.state }}</strong>
+          </div>
+          <div>
+            <span>Role</span>
+            <strong>{{ poll.createdBy.role }}</strong>
+          </div>
+          <div>
+            <span>Created</span>
+            <strong>{{ poll.createdBy.createdAt | date:'mediumDate' }}</strong>
+          </div>
+        </div>
+      </article>
+
+      <article class="detail-panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Ballot</p>
+            <h2>Voting options</h2>
+          </div>
+          <span>{{ poll.options.length }} total</span>
+        </div>
+
+        @if (poll.options.length && !isAdmin) {
+          <form class="option-list" [formGroup]="form" (ngSubmit)="submitVote()">
+            @for (option of poll.options; track option.id) {
+              <label class="option-item vote-choice">
+                <input type="radio" formControlName="optionId" [value]="option.id" />
+                <span>{{ $index + 1 }}</span>
+                <strong>{{ option.optionText }}</strong>
+              </label>
+            }
+
+            <button
+              class="primary-button compact"
+              type="submit"
+              [disabled]="poll.status !== 'ACTIVE' || isSubmitting()  "
+            >
+              {{ isSubmitting() ? 'Submitting vote...' : !!myVote ? 'Update vote' : 'Submit vote' }}
+            </button>
+          </form>
+        }
+        @else if (isAdmin) {
+          <!-- implement editing -->
+          <div class="option-list">
+            @for (option of poll.options; track option.id) {
+              <div class="option-item">
+                <span>{{ $index + 1 }}</span>
+                <strong>{{ option.optionText }}</strong>
+              </div>
+            }
+          </div>
+        } @else {
+          <p class="muted">No options were added to this poll.</p>
+        }
+      </article>
+    </section>
+
+    @if (isAdmin && (results$ | async); as results) {
+      <section class="results-section">
+        <div class="results-header">
+          <div>
+            <p class="eyebrow">Results</p>
+            <h2>Poll statistics</h2>
+          </div>
+          <div class="results-filter">
+            <label for="state-filter">Filter by state:</label>
+            <select id="state-filter" (change)="filterByState($any($event.target).value)">
+              <option value="">All states</option>
+              @for (state of states; track state) {
+              <option [value]="state" >{{ state }}</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <div class="total-votes">{{ results.totalVotes }} total votes</div>
+
+        @if (results.results) {
+          <div class="results-list">
+            @for (result of results.results; track result.optionId) {
+              <div class="result-item">
+                <div class="result-bar">
+                  <span class="result-label">{{ result.optionText }}</span>
+                  <span class="result-count">{{ result.votes }} votes</span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill" [style.width.%]="results.totalVotes > 0 ? (result.votes / results.totalVotes) * 100 : 0"></div>
+                </div>
+              </div>
+            }
+          </div>
+        } @else {
+          <p class="muted">No votes have been cast yet.</p>
+        }
+      </section>
+    }
+  </section>
+} @else {
+  <div class="empty-state">
+    <h2>Poll not found</h2>
+    <p>The poll details could not be loaded. Go back and choose another poll.</p>
+    <a class="secondary-button small" routerLink="/dashboard">Back to polls</a>
+  </div>
+}

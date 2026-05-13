@@ -1,0 +1,63 @@
+<section class="page-header">
+  <div>
+    <p class="eyebrow">My profile</p>
+    <h1>Account details</h1>
+    <p class="muted">
+      Review your account information, access role, and registration metadata.
+    </p>
+  </div>
+  <a class="secondary-button compact" routerLink="/dashboard">Back to dashboard</a>
+</section>
+
+@if (user) {
+  <section class="detail-grid">
+    <article class="detail-panel">
+      <div class="section-heading">
+        <p class="eyebrow">Personal info</p>
+        <h2>{{ user.name }}</h2>
+      </div>
+
+      <div class="info-list">
+        <div>
+          <span>Email</span>
+          <strong>{{ user.email }}</strong>
+        </div>
+        <div>
+          <span>State</span>
+          <strong>{{ user.state }}</strong>
+        </div>
+        <div>
+          <span>Role</span>
+          <strong>{{ user.role }}</strong>
+        </div>
+        <div>
+          <span>Joined</span>
+          <strong>{{ user.createdAt | date:'mediumDate' }}</strong>
+        </div>
+      </div>
+    </article>
+
+    <article class="detail-panel">
+      <div class="section-heading">
+        <p class="eyebrow">Account</p>
+        <h2>Profile details</h2>
+      </div>
+
+      <div class="info-list">
+        <div>
+          <span>Account ID</span>
+          <strong>{{ user.id }}</strong>
+        </div>
+        <div>
+          <span>Last updated</span>
+          <strong>{{ user.updatedAt | date:'mediumDate' }}</strong>
+        </div>
+      </div>
+    </article>
+  </section>
+} @else {
+  <div class="empty-state">
+    <h2>User not found</h2>
+    <p>Your profile could not be loaded. Try refreshing or signing in again.</p>
+  </div>
+}

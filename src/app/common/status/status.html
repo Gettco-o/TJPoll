@@ -1,0 +1,7 @@
+@if (status$|async) {
+  <div class="notification">
+    <div [ngClass]="(status$ | async)!.status">
+      {{ (status$ | async)!.text }}
+    </div>
+  </div>
+}

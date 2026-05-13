@@ -1,0 +1,83 @@
+<section class="auth-panel">
+  <div>
+    <p class="eyebrow">Create account</p>
+    <h1>Join the voting workspace</h1>
+    <p class="muted">Register as a voter and start participating in secure polls.</p>
+  </div>
+
+  <form class="form-card" [formGroup]="form" (ngSubmit)="submit()">
+    <label>
+      Full name
+      <input type="text" formControlName="name" placeholder="Ada Lovelace" autocomplete="name" />
+      @if (form.controls.name.touched && form.controls.name.dirty) {
+        <ng-container>
+          @if (form.controls.name.errors?.['required']) {
+          <p class="error">Field is required</p>
+          }
+          @if (form.controls.name.errors?.['minlength']) {
+          <p class="error">Name must be at least 2 characters long</p>
+          }
+        </ng-container>
+      }
+    </label>
+
+    <label>
+      Email
+      <input type="email" formControlName="email" placeholder="you@example.com" autocomplete="email" />
+      @if (form.controls.email.touched && form.controls.email.dirty) {
+        <ng-container>
+          @if (form.controls.email.errors?.['required']) {
+          <p class="error">Field is required</p>
+          }
+          @if (form.controls.email.errors?.['email']) {
+          <p class="error">Invalid email format</p>
+          }
+        </ng-container>
+      }
+    </label>
+
+    <label>
+      Password
+      <input type="password" formControlName="password" placeholder="At least 6 characters"
+        autocomplete="new-password" />
+      @if (form.controls.password.touched && form.controls.password.dirty) {
+        <ng-container>
+          @if (form.controls.password.errors?.['required']) {
+          <p class="error">Field is required</p>
+          }
+          @if (form.controls.password.errors?.['minlength']) {
+          <p class="error">Password must be at least 6 characters long</p>
+          }
+        </ng-container>
+      }
+    </label>
+
+    <label>
+      State
+      <select formControlName="state">
+        <option value="">Select a state</option>
+        @for (state of states; track state) {
+        <option [value]="state">{{ state }}</option>
+        }
+      </select>
+      @if (form.controls.state.touched && form.controls.state.dirty) {
+        <ng-container>
+          @if (form.controls.state.errors?.['required']) {
+          <p class="error">Field is required</p>
+          }
+        </ng-container>
+      }
+
+    </label>
+    <p class="muted">If you're an administrator, enter the registration code provided by your organization.</p>
+    <label>
+      Admin Registration Code
+      <input type="text" formControlName="adminRegistrationCode" placeholder="Enter admin code if applicable" />
+    </label>
+
+    <button class="primary-button" type="submit" [disabled]="form.invalid || (loading$ | async)">
+      {{ (loading$ | async) ? 'Creating account...' : 'Create account' }}
+    </button>
+    <p class="form-footer">Already registered? <a routerLink="/login">Sign in</a></p>
+  </form>
+</section>

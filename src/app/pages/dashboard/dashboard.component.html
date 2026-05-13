@@ -1,0 +1,91 @@
+@if (polls$ | async; as polls) {
+  <section class="page-header">
+    <div>
+      <p class="eyebrow">Voter dashboard</p>
+      <h1>Open polls</h1>
+      <p class="muted">
+        Review active polls, see who created them, and open a ballot to cast your vote.
+      </p>
+    </div>
+
+    @if (authService.isAdmin()) {
+      <a class="primary-button compact" routerLink="/polls/new">Create poll</a>
+    }
+  </section>
+
+  <section class="stats-grid">
+    <article>
+      <span>{{ polls.length }}</span>
+      <p>Active polls</p>
+    </article>
+    <article>
+      <span>{{ polls.length }}</span>
+      <p>Available now</p>
+    </article>
+    <article>
+      <span>
+          {{ user!.state || 'N/A' }}
+      </span>
+      <p>Your state</p>
+    </article>
+    <article>
+      <span>
+          {{ user!.role === 'ADMIN' ? 'ADMIN' : 'VOTER' }}
+      </span>
+      <p>Access role</p>
+    </article>
+  </section>
+
+  @if (loading$ | async) {
+    <p class="state-message">Loading polls...</p>
+  } @else if (!polls.length) {
+    <div class="empty-state">
+      <h2>No active polls yet</h2>
+      <p>When an admin publishes a poll, it will appear here with its voting options.</p>
+    </div>
+  } @else {
+    <section class="poll-grid">
+      @for (poll of polls; track poll.id) {
+        <article class="poll-card">
+          <div class="card-topline">
+            <span class="status" [class.closed]="poll.status !== 'ACTIVE'">
+              {{ poll.status || 'ACTIVE' }}
+            </span>
+            <span>{{ poll.options.length }} options</span>
+          </div>
+
+          <div>
+            <h2>{{ poll.title }}</h2>
+            <p>{{ poll.description }}</p>
+          </div>
+
+          <div class="card-meta">
+            <span>Created by {{ poll.createdBy.name }}</span>
+            <span>{{ poll.createdBy.state }}</span>
+          </div>
+
+          <div class="options-editor">
+            <div class="section-heading">
+              <h2>Options</h2>
+              <span>{{ poll.options.length }} listed</span>
+            </div>
+
+            @if (poll.options.length) {
+              @for (option of poll.options; track option.id) {
+                <div class="option-row">
+                  <span>{{ option.optionText }}</span>
+                </div>
+              }
+            } @else {
+              <p class="muted">No options were added to this poll.</p>
+            }
+          </div>
+
+          <a class="secondary-button" [routerLink]="['/polls', poll.id]">
+            Open poll
+          </a>
+        </article>
+      }
+    </section>
+  }
+}

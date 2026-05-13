@@ -1,0 +1,45 @@
+<section class="auth-panel">
+  <div>
+    <p class="eyebrow">Welcome back</p>
+    <h1>Sign in to vote</h1>
+    <p class="muted">Access open polls, review results, and manage ballots from one workspace.</p>
+  </div>
+
+  <form class="form-card" [formGroup]="form" (ngSubmit)="submit()">
+    <label>
+      Email
+      <input type="email" formControlName="email" placeholder="you@example.com" autocomplete="email" />
+      @if (form.controls.email.touched && form.controls.email.dirty) {
+        <ng-container>
+          @if (form.controls.email.errors?.['required']) {
+          <p class="error">Field is required</p>
+          }
+          @if (form.controls.email.errors?.['email']) {
+          <p class="error">Invalid email format</p>
+          }
+        </ng-container>
+      }
+    </label>
+
+    <label>
+      Password
+      <input type="password" formControlName="password" placeholder="Your password" autocomplete="current-password" />
+      @if (form.controls.password.touched && form.controls.password.dirty) {
+        <ng-container>
+          @if (form.controls.password.errors?.['required']) {
+          <p class="error">Field is required</p>
+          }
+          @if (form.controls.password.errors?.['minlength']) {
+          <p class="error">Password must be at least 6 characters long</p>
+          }
+        </ng-container>
+      }
+    </label>
+
+    <button class="primary-button" type="submit" [disabled]="form.invalid || (loading$ | async)">
+      {{ (loading$ | async) ? 'Signing in...' : 'Sign in' }}
+    </button>
+
+    <p class="form-footer">New here? <a routerLink="/register">Create an account</a></p>
+  </form>
+</section>
