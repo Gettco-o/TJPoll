@@ -416,6 +416,39 @@ button:disabled,
   padding: 28px;
 }
 
+.not-found-page {
+  display: grid;
+  gap: 24px;
+  justify-items: center;
+  padding: 48px 0;
+  text-align: center;
+}
+
+.not-found-code {
+  color: #1c6b5a;
+  font-size: clamp(4rem, 14vw, 9rem);
+  font-weight: 900;
+  line-height: 0.9;
+}
+
+.not-found-card {
+  max-width: 620px;
+  justify-items: center;
+}
+
+.not-found-card h1,
+.not-found-card p {
+  max-width: 520px;
+}
+
+.not-found-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
 .back-link {
   display: inline-flex;
   margin-bottom: 22px;
